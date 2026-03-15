@@ -1,3 +1,8 @@
+using System.Text.Json;
+using DotNetEnv;
+using Microsoft.EntityFrameworkCore;
+using VaporApi.Data;
+
 namespace VaporApi;
 
 public class Program
@@ -5,6 +10,18 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
+        builder.Services.ConfigureHttpJsonOptions(options =>
+            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+        );
+        
+        var connectionString = LoadConnectionString();
+
+        builder.Services.AddDbContext<VaporDbContext>(options =>
+        {
+            options.UseNpgsql(connectionString);
+            options.UseSnakeCaseNamingConvention();
+        });
 
         // Add services to the container.
         builder.Services.AddAuthorization();
@@ -25,5 +42,24 @@ public class Program
         app.UseAuthorization();
 
         app.Run();
+    }
+    
+    private static string LoadConnectionString()
+    {
+        const string path = "EnvironmentVariables.env";
+        Env.Load(path);
+        
+        var userName = Env.GetString("DB_USERNAME");
+        var password = Env.GetString("DB_PASSWORD");
+        
+        if(userName == null || password == null)
+        {
+            // Ensure that the environment variables are set to the variables used for the connection string
+            Env.TraversePath().Load(path);
+            userName = Env.GetString("DB_USERNAME");
+            password = Env.GetString("DB_PASSWORD");
+        }
+        
+        return $"Host=localhost;Port=5281;Database=vapor_db;Username={userName};Password={password};";
     }
 }
