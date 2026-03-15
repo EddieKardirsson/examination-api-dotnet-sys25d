@@ -1,10 +1,28 @@
-
+# Ignore the .idea directory which contains IDE-specific settings and should not be shared across different development environments.
 .idea/
 
+# Ignore the assignment files related to the API examination task, as they aren't necessary at all to be included for the project.
 examinationsuppgift 2 - api.md
-
 examinationsuppgift 2 - api.pdf
 
+# Ignore all .env files since they often contain sensitive information such as API keys, database credentials, and other 
+# configuration settings that should not be exposed in version control. Each developer can maintain their own .env file locally without affecting others.
 *.env
 
 docker-compose.override.yaml
+
+# Ignore all .docx files since they are binary and don't fit any purpose in version control more than personal 
+# documentation for planning the API. If there are specific .docx files that are necessary for the project, they 
+# should be added to version control and this line should be removed or modified to exclude only the unnecessary 
+# .docx files.
+*.docx
+
+# Ignore all powerpoint files since they are binary and don't fit any purpose in version control more than personal
+# design flow and planning for the API.
+*.pptx
+
+# Ignore all binary files and build artifacts that are generated during the development process, as they can be easily 
+# recreated from the source code and can take up unnecessary space in version control. This includes directories 
+# like bin/ and obj/ which are commonly used for storing compiled binaries and intermediate files.
+VaporApi/bin/
+VaporApi/obj/
