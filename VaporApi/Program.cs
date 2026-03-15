@@ -60,6 +60,6 @@ public class Program
             password = Env.GetString("DB_PASSWORD");
         }
         
-        return $"Host=localhost;Port=5281;Database=vapor_db;Username={userName};Password={password};";
+        return $"Host=localhost;Port=5432;Database=vapor_db;Username={userName};Password={password};";
     }
 }
