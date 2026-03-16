@@ -43,12 +43,22 @@ namespace VaporApi.Data.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("name");
 
+                    b.Property<string>("NameLowerCase")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("name_lower_case");
+
                     b.HasKey("Id")
                         .HasName("pk_developers");
 
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("ix_developers_name");
+
+                    b.HasIndex("NameLowerCase")
+                        .IsUnique()
+                        .HasDatabaseName("ix_developers_name_lower_case");
 
                     b.ToTable("developers", (string)null);
                 });
@@ -94,6 +104,12 @@ namespace VaporApi.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("title");
 
+                    b.Property<string>("TitleLowerCase")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("title_lower_case");
+
                     b.HasKey("Id")
                         .HasName("pk_games");
 
@@ -126,9 +142,15 @@ namespace VaporApi.Data.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
                         .HasColumnName("name");
+
+                    b.Property<string>("NameLowerCase")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("name_lower_case");
 
                     b.HasKey("Id")
                         .HasName("pk_genres");
@@ -136,6 +158,10 @@ namespace VaporApi.Data.Migrations
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("ix_genres_name");
+
+                    b.HasIndex("NameLowerCase")
+                        .IsUnique()
+                        .HasDatabaseName("ix_genres_name_lower_case");
 
                     b.ToTable("genres", (string)null);
                 });
@@ -161,12 +187,22 @@ namespace VaporApi.Data.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("name");
 
+                    b.Property<string>("NameLowerCase")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("name_lower_case");
+
                     b.HasKey("Id")
                         .HasName("pk_publishers");
 
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("ix_publishers_name");
+
+                    b.HasIndex("NameLowerCase")
+                        .IsUnique()
+                        .HasDatabaseName("ix_publishers_name_lower_case");
 
                     b.ToTable("publishers", (string)null);
                 });
