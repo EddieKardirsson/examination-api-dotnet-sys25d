@@ -2,6 +2,7 @@ using System.Text.Json;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using VaporApi.Data;
+using VaporApi.Data.Seed;
 
 namespace VaporApi;
 
@@ -40,6 +41,12 @@ public class Program
         app.UseHttpsRedirection();
 
         app.UseAuthorization();
+        
+        using (var scope = app.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<VaporDbContext>();
+            dbContext.SeedAsync().Wait();
+        }
 
         app.Run();
     }
