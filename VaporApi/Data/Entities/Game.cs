@@ -19,9 +19,8 @@ public class Game
     public Publisher Publisher { get; set; } = null!;
     public Genre Genre { get; set; } = null!;
 
-    public Game(int id, string title, string description, DateOnly releaseDate, decimal price, int developerId, int publisherId, int genreId)
+    public Game(string title, string description, DateOnly releaseDate, decimal price, int developerId, int publisherId, int genreId)
     {
-        Id = id;
         Title = title;
         TitleLowerCase = title.ToLowerInvariant();
         Description = description;

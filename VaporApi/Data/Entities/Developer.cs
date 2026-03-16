@@ -9,9 +9,8 @@ public class Developer
     
     public ICollection<Game> Games { get; set; } = new List<Game>();
     
-    public Developer(int id, string name, string country)
+    public Developer(string name, string country)
     {
-        Id = id;
         Name = name;
         NameLowerCase = name.ToLowerInvariant();
         Country = country;

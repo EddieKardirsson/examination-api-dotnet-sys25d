@@ -9,9 +9,8 @@ public class Genre
     
     public ICollection<Game> Games { get; set; } = new List<Game>();
     
-    public Genre(int id, string name, string description)
+    public Genre(string name, string description)
     {
-        Id = id;
         Name = name;
         NameLowerCase = name.ToLowerInvariant();
         Description = description;

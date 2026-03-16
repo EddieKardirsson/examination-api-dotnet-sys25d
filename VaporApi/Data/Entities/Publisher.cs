@@ -9,9 +9,8 @@ public class Publisher
     
     public ICollection<Game> Games { get; set; } = new List<Game>();
     
-    public Publisher(int id, string name, string country)
+    public Publisher(string name, string country)
     {
-        Id = id;
         Name = name;
         NameLowerCase = name.ToLowerInvariant();
         Country = country;
