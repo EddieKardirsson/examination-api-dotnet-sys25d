@@ -23,6 +23,10 @@ public class VaporDbContext(DbContextOptions<VaporDbContext> options) : DbContex
                 .IsRequired()
                 .HasMaxLength(256);
             
+            game.Property(g => g.TitleLowerCase)
+                .IsRequired()
+                .HasMaxLength(256);
+            
             game.Property(g => g.Description)
                 .HasMaxLength(2048);
             
@@ -69,6 +73,13 @@ public class VaporDbContext(DbContextOptions<VaporDbContext> options) : DbContex
             developer.HasIndex(d => d.Name)
                 .IsUnique();
             
+            developer.Property(d => d.NameLowerCase)
+                .IsRequired()
+                .HasMaxLength(128);
+            
+            developer.HasIndex(d => d.NameLowerCase)
+                .IsUnique();
+            
             developer.Property(d => d.Country)
                 .HasMaxLength(32)
                 .IsRequired();
@@ -88,6 +99,13 @@ public class VaporDbContext(DbContextOptions<VaporDbContext> options) : DbContex
             publisher.HasIndex(p => p.Name)
                 .IsUnique();
             
+            publisher.Property(p => p.NameLowerCase)
+                .IsRequired()
+                .HasMaxLength(128);
+            
+            publisher.HasIndex(p => p.NameLowerCase)
+                .IsUnique();
+            
             publisher.Property(p => p.Country)
                 .HasMaxLength(32)
                 .IsRequired();
@@ -102,9 +120,16 @@ public class VaporDbContext(DbContextOptions<VaporDbContext> options) : DbContex
             
             genre.Property(ge => ge.Name)
                 .IsRequired()
-                .HasMaxLength(64);
+                .HasMaxLength(32);
             
             genre.HasIndex(ge => ge.Name)
+                .IsUnique();
+            
+            genre.Property(ge => ge.NameLowerCase)
+                .IsRequired()
+                .HasMaxLength(32);
+            
+            genre.HasIndex(ge => ge.NameLowerCase)
                 .IsUnique();
             
             genre.Property(ge => ge.Description)
