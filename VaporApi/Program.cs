@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using VaporApi.Data;
 using VaporApi.Data.Seed;
 using VaporApi.Middleware;
+using VaporApi.Services.Implementations;
+using VaporApi.Services.Interfaces;
 
 namespace VaporApi;
 
@@ -24,6 +26,8 @@ public class Program
             options.UseNpgsql(connectionString);
             options.UseSnakeCaseNamingConvention();
         });
+        
+        builder.Services.AddScoped<IGenreService, GenreService>();
 
         // Add services to the container.
         builder.Services.AddAuthorization();
