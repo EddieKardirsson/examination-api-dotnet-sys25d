@@ -3,6 +3,7 @@ using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using VaporApi.Data;
 using VaporApi.Data.Seed;
+using VaporApi.Middleware;
 
 namespace VaporApi;
 
@@ -37,6 +38,8 @@ public class Program
         {
             app.MapOpenApi();
         }
+        
+        app.UseMiddleware<GlobalExceptionMiddleware>();
 
         app.UseHttpsRedirection();
 
