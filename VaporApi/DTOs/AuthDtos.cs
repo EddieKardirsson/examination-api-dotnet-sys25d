@@ -11,7 +11,3 @@ namespace VaporApi.DTOs;
 // TODO: LoginRequest
 
 // TODO: LoginResponse
-
-// TODO: RegisterRequest
-
-// TODO: RegisterResponse 
