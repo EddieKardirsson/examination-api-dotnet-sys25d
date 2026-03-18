@@ -46,14 +46,14 @@ public class GenreService : IGenreService
         var (normalizedGenre, normalizedNameToLower) = NormalizeData(genre);
         
         if (await _dbContext.Genres.AnyAsync(g => g.NameLowerCase.Trim() == normalizedNameToLower))
-            throw new ConflictException($"Genre with name '{normalizedGenre.Name}' already exists");
+            ThrowIfGenreExists(normalizedGenre.Name);
         
         var newGenre = new Genre(normalizedGenre.Name, normalizedGenre.Description);
         
         _dbContext.Genres.Add(newGenre);
         await _dbContext.SaveChangesAsync();
         
-        return new GenreResponse(newGenre.Id, newGenre.Name, newGenre.Description);
+        return MapGenreToResponse(newGenre);
     }
 
     public async Task<GenreResponse> UpdateAsync(int id, UpdateGenreRequest genre)
@@ -68,7 +68,7 @@ public class GenreService : IGenreService
         var (normalizedGenre, normalizedNameToLower) = NormalizeData(genre);
         
         if (await _dbContext.Genres.AnyAsync(g => g.NameLowerCase.Trim() == normalizedNameToLower && g.Id != id))
-            throw new ConflictException($"Genre with name '{normalizedGenre.Name}' already exists");
+            ThrowIfGenreExists(normalizedGenre.Name);
 
         existingGenre.Name = normalizedGenre.Name;
         existingGenre.NameLowerCase = normalizedNameToLower;
@@ -76,7 +76,7 @@ public class GenreService : IGenreService
         
         await _dbContext.SaveChangesAsync();
         
-        return new GenreResponse(existingGenre.Id, existingGenre.Name, existingGenre.Description);
+        return MapGenreToResponse(existingGenre);
     }
 
     public async Task DeleteAsync(int id)
@@ -108,6 +108,15 @@ public class GenreService : IGenreService
         );
     }
     
+    private static GenreResponse MapGenreToResponse(Genre genre)
+    {
+        return new GenreResponse(
+            Id: genre.Id,
+            Name: genre.Name,
+            Description: genre.Description
+        );
+    }
+    
     private (CreateGenreRequest, string) NormalizeData(CreateGenreRequest request)
     {
         return (new CreateGenreRequest(
@@ -129,6 +138,9 @@ public class GenreService : IGenreService
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(description))
             throw new BadRequestException("Name and/or description cannot be empty");
     }
+    
+    private static void ThrowIfGenreExists(string name) => 
+        throw new ConflictException($"Genre with name '{name}' already exists");
     
     #endregion
 }
