@@ -117,7 +117,7 @@ public class GenreService : IGenreService
         );
     }
     
-    private (CreateGenreRequest, string) NormalizeData(CreateGenreRequest request)
+    private static (CreateGenreRequest, string) NormalizeData(CreateGenreRequest request)
     {
         return (new CreateGenreRequest(
             Name: request.Name.Trim(),
@@ -125,7 +125,7 @@ public class GenreService : IGenreService
             request.Name.Trim().ToLowerInvariant());
     }
     
-    private (UpdateGenreRequest, string) NormalizeData(UpdateGenreRequest request)
+    private static (UpdateGenreRequest, string) NormalizeData(UpdateGenreRequest request)
     {
         return (new UpdateGenreRequest(
             Name: request.Name.Trim(),
@@ -133,7 +133,7 @@ public class GenreService : IGenreService
             request.Name.Trim().ToLowerInvariant());
     }
     
-    private void ValidateRequest(string name, string description)
+    private static void ValidateRequest(string name, string description)
     {
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(description))
             throw new BadRequestException("Name and/or description cannot be empty");
