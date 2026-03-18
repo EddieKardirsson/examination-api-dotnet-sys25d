@@ -1,5 +1,14 @@
 # examination-api-dotnet-sys25d
 
+### Table of Contents
+1. [Introduction](#introduction)
+2. [Setup](#setup)
+3. [Architecture](#architecture)
+
+## Introduction
+This is a REST API application built using .NET 10. The name Vapor is a parody of Steam.
+The purpose of this is to demonstrate the backend development skills as part of the examination.
+
 ## Setup
 
 1. Make sure you have .NET 10 SDK installed. You can download it from the official .NET website: https://dotnet.microsoft.com/download/dotnet/10.0
@@ -15,4 +24,80 @@ DB_PASSWORD=your_db_password
 NOTE: The DB_SERVER variable should be set to vapor_db. Since this will also be used in the connection string of the application.
 5. Run `docker-compose up -d` in the terminal from the root directory of the SOLUTION. This will build and start the Docker container and set up the database for the application.
 6. Install Rider or visual Studio 2022 (or any other IDE of choice that supports C# and .NET development).
-7. Open the SOLUTION in your IDE and navigate to the API project.
+7. Navigate to the root directory of the SOLUTION and open the solution file in the IDE.
+8. Open the EnvironmentVariables.env file and set the values for the following environment variables, make sure to use the same values as in the secret.env file:
+
+```
+DB_USERNAME=your_db_username
+DB_PASSWORD=your_db_password
+```
+9. These variables are used for the connection string to the database that connects the application to the database. The private method in Program.cs uses these variables to create the connection string. If you use a different port, you can change it there. But I assume you'll be using the default port.
+10. Restore the NuGet packages for the each project in the solution and build the solution.
+11. Apply the migrations to the database by running `dotnet ef database update` in the terminal or use the EF Core tool in the IDE if it supports it. (Which both Rider and Visual Studio (not VSCode) should do)
+12. Run the application by pressing the Run/Debug command in the IDE, or by typing `dotnet run` in the terminal at the PROJECT root. 
+13. First time the application is running, it will seed the database with sample data. You can modify the seeding logic in the SeedData.cs file if you want to add more sample data or change the existing data.
+
+## Architecture
+The application follows a layered architecture with the following layers:
+- API Layer: This layer contains the controllers that handle HTTP requests and responses. It is responsible for routing and orchestrating the flow of data between the client and the service layer.
+- Service Layer: This layer contains the business logic of the application. It processes data, applies business rules, and interacts with the data access layer to retrieve or persist data.
+- Data Access Layer: This layer is responsible for interacting with the database. It uses Entity Framework Core to perform CRUD operations on the database entities.
+
+The purpose of this architectural choice is to learn a new way of structuring a .NET application and to demonstrate the use of the SOLID principles. The layered architecture promotes separation of concerns, making the application easier to maintain and extend in the future. Each layer has a specific responsibility, which helps to keep the code organized and modular. This structure also allows for better testability, as each layer can be tested independently.
+
+I am familiar with the old MVC architecture, but I wanted to try something new and more modern. The layered architecture is a common pattern in .NET applications and is widely used in the industry, so I thought it would be a good choice for this project. It also allows for better scalability and flexibility, as we can easily swap out or modify layers without affecting the others.
+
+Here is a high-level overview of the application's architecture, including the directories and files:
+~~~text
+VaporApi/
+├── Endpoints/
+│   ├── GameEndpoints.cs
+│   ├── DeveloperEndpoints.cs
+│   ├── PublisherEndpoints.cs
+│   ├── GenreEndpoints.cs
+│   └── AuthEndpoints.cs
+├── DTOs/
+│   ├── GameDtos.cs
+│   ├── DeveloperDtos.cs
+│   ├── PublisherDtos.cs
+│   ├── GenreDtos.cs
+│   └── AuthDtos.cs
+├── Services/
+│   ├── Interfaces/
+│   └── Implementations/
+├── Data/
+│   ├── Entities/
+│   ├── Configurations/
+│   ├── Seed/
+│   └── VaporDbContext.cs
+├── Middleware/
+├── Common/
+│   ├── Exceptions/
+│   └── Models/
+├── Extensions/
+├── Program.cs
+└── appsettings.json
+~~~
+
+
+## Approach
+I started with setting up an empty solution, then I laid out a plan for how I would structure the application's architecture 
+design. When the high-level plan was ready, I created a docker-compose file to set up the database. Then I created a new
+project VaporApi, added the necessary NuGet packages, configured the connection string and updated the .gitignore file.
+
+I started with the Data Access Layer first, and created the entities and then configured the database context VaporDbContext
+with fluent API. Then I made the necessary migrations and added the seed data.
+
+Next, I created the DTOs to have clear data structures for the JSON responses. Then I created the service interfaces and
+realized that before I made the service implementations, it would be better to implement the error response model, custom
+exception types and global exception handler middleware using ILogger.
+After that, I implemented the services implementations, starting with GenreService since it was the least complex.
+
+DeveloperService and PublisherService are almost identical, but that is because I wanted to make the application as simple
+as possible, based on the entities and DTOs modeled. In a real world application, Developer and Publisher would be more
+different to each other with more different fields. For example, a Publisher would in that case also have first-party 
+developers listed and a Developer under a Publisher ownership would have a foreign key to the Publisher. Instead I went
+with a more barebones approach since this project is more about learning and understanding the architecture, and practice
+on API/Backend development.
+
+The biggest challenge will be the GameService, since it has more complex logic and more dependencies. 
