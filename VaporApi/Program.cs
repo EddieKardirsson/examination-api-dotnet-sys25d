@@ -29,6 +29,7 @@ public class Program
         
         builder.Services.AddScoped<IGenreService, GenreService>();
         builder.Services.AddScoped<IDeveloperService, DeveloperService>();
+        builder.Services.AddScoped<IPublisherService, PublisherService>();
 
         // Add services to the container.
         builder.Services.AddAuthorization();
