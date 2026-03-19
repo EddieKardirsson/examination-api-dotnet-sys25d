@@ -3,6 +3,7 @@ using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using VaporApi.Data;
 using VaporApi.Data.Seed;
+using VaporApi.Endpoints;
 using VaporApi.Middleware;
 using VaporApi.Services.Implementations;
 using VaporApi.Services.Interfaces;
@@ -58,6 +59,9 @@ public class Program
             dbContext.SeedAsync().Wait();
         }
 
+        // TODO: Add endpoints mapping here
+        app.MapGenreEndpoints();
+        
         app.Run();
     }
     
