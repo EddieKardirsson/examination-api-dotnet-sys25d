@@ -18,10 +18,7 @@ public record UpdateGameRequest(
     int DeveloperId,
     int PublisherId,
     int GenreId
-)
-{
-    public string TitleLowerCase { get; init; } = Title.ToLowerInvariant();
-}
+);
     
 public record GameResponse(
     int Id,

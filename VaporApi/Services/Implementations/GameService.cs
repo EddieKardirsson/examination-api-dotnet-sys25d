@@ -17,15 +17,14 @@ public class GameService : IGameService
     }
     
     #region CrudMethods
-    // CRUD Methods
     
     public async Task<List<GameListItemResponse>> GetAllAsync()
     {
-        var games = _dbContext.Games
+        var games = await _dbContext.Games
             .AsNoTracking()
             .OrderBy(g => g.Title)
             .Select(MapGameToListItemResponse())
-            .ToList();
+            .ToListAsync();
         
         return games.Count == 0 ? throw new NotFoundException("No games found") : games;
     }
@@ -44,7 +43,7 @@ public class GameService : IGameService
     {
         ValidateRequest(game.Title, game.Description, game.Price);
         
-        var normalizedGame = NormalizeData(game);
+        var (normalizedGame, _) = NormalizeData(game);
         
         _ = await EnsureRelatedEntitiesExistAsync(normalizedGame);
         
@@ -71,12 +70,12 @@ public class GameService : IGameService
         if (existingGame == null)
             throw new NotFoundException($"Game with id '{id}' not found");
         
-        var normalizedGameRequest = NormalizeData(game);
+        var (normalizedGameRequest, normalizedGameRequestLowerCase) = NormalizeData(game);
         
         _ = await EnsureRelatedEntitiesExistAsync(normalizedGameRequest);
         
         existingGame.Title = normalizedGameRequest.Title;
-        existingGame.TitleLowerCase = normalizedGameRequest.TitleLowerCase;
+        existingGame.TitleLowerCase = normalizedGameRequestLowerCase;
         existingGame.Description = normalizedGameRequest.Description;
         existingGame.ReleaseDate = normalizedGameRequest.ReleaseDate;
         existingGame.Price = normalizedGameRequest.Price;
@@ -91,27 +90,77 @@ public class GameService : IGameService
 
     public async Task DeleteAsync(int id)
     {
-        throw new NotImplementedException();
+        var game = await _dbContext.Games.FindAsync(id);
+        
+        if (game == null)
+            throw new NotFoundException($"Game with id '{id}' not found");
+        
+        _dbContext.Games.Remove(game);
+        await _dbContext.SaveChangesAsync();
     }
 
     public async Task<List<GameListItemResponse>> SearchByTitleAsync(string title)
     {
-        throw new NotImplementedException();
+        ValidateSearchQuery(title);
+        
+        var normalizedTitle = title.Trim().ToLowerInvariant();
+        
+        var games = await _dbContext.Games
+            .AsNoTracking()
+            .Where(g => g.TitleLowerCase.Contains(normalizedTitle))
+            .OrderBy(g => g.Title)
+            .Select(MapGameToListItemResponse())
+            .ToListAsync();
+
+        return games; // returning an empty list if no games are found
     }
 
     public async Task<List<GameListItemResponse>> SearchByGenreAsync(string genre)
     {
-        throw new NotImplementedException();
+        ValidateSearchQuery(genre);
+        
+        var normalizedGenre = genre.Trim().ToLowerInvariant();
+        
+        var games = await _dbContext.Games
+            .AsNoTracking()
+            .Where(g => g.Genre.NameLowerCase.Contains(normalizedGenre))
+            .OrderBy(g => g.Title)
+            .Select(MapGameToListItemResponse())
+            .ToListAsync();
+        
+        return games;
     }
 
     public async Task<List<GameListItemResponse>> SearchByDeveloperAsync(string developer)
     {
-        throw new NotImplementedException();
+        ValidateSearchQuery(developer);
+        
+        var normalizedDeveloper = developer.Trim().ToLowerInvariant();
+        
+        var games = await _dbContext.Games
+            .AsNoTracking()
+            .Where(g => g.Developer.NameLowerCase.Contains(normalizedDeveloper))
+            .OrderBy(g => g.Title)
+            .Select(MapGameToListItemResponse())
+            .ToListAsync();
+        
+        return games;
     }
 
     public async Task<List<GameListItemResponse>> SearchByPublisherAsync(string publisher)
     {
-        throw new NotImplementedException();
+        ValidateSearchQuery(publisher);
+        
+        var normalizedPublisher = publisher.Trim().ToLowerInvariant();
+        
+        var games = await _dbContext.Games
+            .AsNoTracking()
+            .Where(g => g.Publisher.NameLowerCase.Contains(normalizedPublisher))
+            .OrderBy(g => g.Title)
+            .Select(MapGameToListItemResponse())
+            .ToListAsync();
+        
+        return games;
     }
     
     #endregion
@@ -153,7 +202,7 @@ public class GameService : IGameService
     // For CREATE and UPDATE requests - retrieves the newly created or updated game from the database with all related entities for mapping to GameResponse
     private async Task<GameResponse> MapGameToResponseAsync(Game game)
     {
-        // This is run AFTER SaveChangesAsync() is called, so the newly created game or updated game is already in the database and can be retrieved with all related entities for mapping to GameResponse
+        // This is run AFTER SaveChangesAsync() is called, so the newly created game or updated game is already in the database and can be retrieved with valid new/updated data
         var createdGame = await _dbContext.Games
             .AsNoTracking()
             .Select(MapGameToResponse())
@@ -163,7 +212,7 @@ public class GameService : IGameService
     }
     
     // Normalize data for CREATE and UPDATE requests
-    private static T NormalizeData<T>(T data)
+    private static (T, string) NormalizeData<T>(T data)
     {
         if (data is CreateGameRequest createGame)
         {
@@ -172,8 +221,11 @@ public class GameService : IGameService
                 Title = createGame.Title.Trim(), 
                 Description = createGame.Description.Trim()
             };
-
-            return (T)(object)normalizedCreateGame;
+            
+            // No need to return a normalized title in lowercase for CREATE requests as it is already trimmed and is set to lowercase in the entity constructor.
+            // The lowercase version is only needed for UPDATE requests to ensure the entity's lowercase title is also updated.
+            // Since duplicate titles are allowed for games unlike the name property of other entities, there will not be checking if the title already exists.
+            return ((T)(object)normalizedCreateGame, string.Empty); 
         }
 
         if (data is UpdateGameRequest updateGame)
@@ -181,17 +233,18 @@ public class GameService : IGameService
             var normalizedUpdateGame = updateGame with
             {
                 Title = updateGame.Title.Trim(), 
-                TitleLowerCase = updateGame.Title.Trim().ToLowerInvariant(),
                 Description = updateGame.Description.Trim()
             };
+            
+            var normalizedUpdateGameLowerCase = normalizedUpdateGame.Title.Trim().ToLowerInvariant();
 
-            return (T)(object)normalizedUpdateGame;
+            return ((T)(object)normalizedUpdateGame, normalizedUpdateGameLowerCase);
         }
         
         throw new ArgumentException($"Unsupported request type: {typeof(T).Name}", nameof(data));
     }
 
-    // TODO: ValidateRequest(CreateGameRequest/UpdateGameRequest game) <-- for CreateAsync()
+    // Validate input parameters for CREATE and UPDATE requests
     private static void ValidateRequest(string title, string description, decimal price)
     {
         var errors = new List<string>();
@@ -209,83 +262,72 @@ public class GameService : IGameService
             throw new BadRequestException(string.Join("; ", errors));
     }
     
-    // TODO: EnsureRelatedEntitiesExist(CreateGameRequest/UpdateGameRequest game) <-- for CreateAsync()
+    // Validate input parameter for search query methods
+    private static void ValidateSearchQuery(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            throw new BadRequestException("Search query cannot be null or whitespace");
+    }
+    
+    // Validate related entities exist for game creation and update
     private async Task<bool> EnsureRelatedEntitiesExistAsync<T>(T game)
     {
-        var errorMessages = new List<string>();
-        
-        var (genres, 
-            developers, 
-            publishers) = await GatherGameReferencesAsync();
-        
         if (game is CreateGameRequest createGame)
-        {
-            
-            if (genres.All(g => g.Id != createGame.GenreId))
-                errorMessages.Add($"Genre with id '{createGame.GenreId}' does not exist");
-            
-            if (developers.All(d => d.Id != createGame.DeveloperId))
-                errorMessages.Add($"Developer with id '{createGame.DeveloperId}' does not exist");
-            
-            if (publishers.All(p => p.Id != createGame.PublisherId))
-                errorMessages.Add($"Publisher with id '{createGame.PublisherId}' does not exist");
-            
-            if (errorMessages.Count > 0)
-                throw new NotFoundException(string.Join("; ", errorMessages));
-            
-            return true;
-        }
+            return await ValidateRelatedEntitiesExistAsync(createGame.GenreId, createGame.DeveloperId, createGame.PublisherId);
         
         if (game is UpdateGameRequest updateGame)
-        {
-            if (genres.All(g => g.Id != updateGame.GenreId))
-                errorMessages.Add($"Genre with id '{updateGame.GenreId}' does not exist");
-            
-            if (developers.All(d => d.Id != updateGame.DeveloperId))
-                errorMessages.Add($"Developer with id '{updateGame.DeveloperId}' does not exist");
-            
-            if (publishers.All(p => p.Id != updateGame.PublisherId))
-                errorMessages.Add($"Publisher with id '{updateGame.PublisherId}' does not exist");
-            
-            if (errorMessages.Count > 0)
-                throw new NotFoundException(string.Join("; ", errorMessages));
-            
-            return true;
-        }
+            return await ValidateRelatedEntitiesExistAsync(updateGame.GenreId, updateGame.DeveloperId, updateGame.PublisherId);
         
         throw new ArgumentException($"Unsupported request type: {typeof(T).Name}", nameof(game));
     }
 
-    private async Task<(IEnumerable<GenreResponse> Genres, IEnumerable<DeveloperResponse> Developers, IEnumerable<PublisherResponse> Publishers)> 
-        GatherGameReferencesAsync()
+    private async Task<bool> ValidateRelatedEntitiesExistAsync(int genreId, int developerId, int publisherId)
     {
-        var genres = await _dbContext.Genres
-            .AsNoTracking()
-            .Select(g => new GenreResponse(
-                Id: g.Id,
-                Name: g.Name,
-                Description: g.Description))
-            .ToListAsync();
+        var errorMessages = new List<string>();
         
-        var developers = await _dbContext.Developers    
-            .AsNoTracking()
-            .Select(d => new DeveloperResponse(
-                Id: d.Id,
-                Name: d.Name,
-                Country: d.Country,
-                GameCount: d.Games.Count))
-            .ToListAsync();
+        var genres = await ValidateGenreAsync(genreId);
+        if (!genres)
+            errorMessages.Add($"Genre with id '{genreId}' does not exist");
         
+        var developers = await ValidateDeveloperAsync(developerId);
+        if (!developers)
+            errorMessages.Add($"Developer with id '{developerId}' does not exist");
+        
+        var publishers = await ValidatePublisherAsync(publisherId);
+        if (!publishers)            
+            errorMessages.Add($"Publisher with id '{publisherId}' does not exist");
+        
+        if (errorMessages.Count > 0)
+            throw new NotFoundException(string.Join("; ", errorMessages));
+        
+        return true;
+    }
+
+    private async Task<bool> ValidateGenreAsync(int id)
+    {
+        var genre = await _dbContext.Genres
+            .AsNoTracking()
+            .AnyAsync(g => g.Id == id);
+        
+        return genre;
+    }
+
+    private async Task<bool> ValidateDeveloperAsync(int id)
+    {
+        var developers = await _dbContext.Developers
+            .AsNoTracking()
+            .AnyAsync(d => d.Id == id);
+        
+        return developers;
+    }
+
+    private async Task<bool> ValidatePublisherAsync(int id)
+    {
         var publishers = await _dbContext.Publishers
             .AsNoTracking()
-            .Select(p => new PublisherResponse(
-                Id: p.Id,
-                Name: p.Name,
-                Country: p.Country,
-                GameCount: p.Games.Count))
-            .ToListAsync();
+            .AnyAsync(p => p.Id == id);
         
-        return (genres, developers, publishers);
+        return publishers;
     }
 
     #endregion

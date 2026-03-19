@@ -30,6 +30,7 @@ public class Program
         builder.Services.AddScoped<IGenreService, GenreService>();
         builder.Services.AddScoped<IDeveloperService, DeveloperService>();
         builder.Services.AddScoped<IPublisherService, PublisherService>();
+        builder.Services.AddScoped<IGameService, GameService>();
 
         // Add services to the container.
         builder.Services.AddAuthorization();
