@@ -100,4 +100,17 @@ developers listed and a Developer under a Publisher ownership would have a forei
 with a more barebones approach since this project is more about learning and understanding the architecture, and practice
 on API/Backend development.
 
-The biggest challenge will be the GameService, since it has more complex logic and more dependencies. 
+The biggest challenge was the GameService, since it has more complex logic and more dependencies. Since it has more endpoints,
+as well as more helper methods, and is mapping the data fetched from Game entity's relations with Genre, Developer and Publisher,
+
+One key to tackle the challenges of implementing the services was to make use of the generic type T in helper methods,
+for inputs for two different data types such as CreateRequest and UpdateRequest, as well as return types. The helper meethods
+make the code more readable and managable. One lesson to be learned is to make better use of inheritance and generics, 
+since these are useful when the logic is fairly similar, yet somewhat complex.
+
+The implementation of the endpoints was straightforward, since the services were already implemented. The endpoints mainly
+used the service methods to perform the business logic. Afterwards I tested the endpoints with the VaporApi.http file (since
+it's quicker than using Postman, and I can stay in the IDE instead of an external application). I noticed an issue with
+the GetById endpoints, the problem was the queries were wrong, and I fixed it after debugging the issues. 
+
+After the endpoints, I am adding Identity and JWT authentication.
