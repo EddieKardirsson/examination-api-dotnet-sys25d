@@ -11,6 +11,32 @@ Accept: application/json
 GET {{VaporApi_HostAddress}}/api/games/16
 Accept: application/json
 
+### Get Game by Id and throw a 404 Not Found error
+GET {{VaporApi_HostAddress}}/api/games/9999
+Accept: application/json
+
+### Post a game with invalid body to throw a 400 Bad Request error
+POST {{VaporApi_HostAddress}}/api/games
+Content-Type: application/json
+
+{
+  "title": "Bad Input"
+}
+
+### Post a game with valid body but non-existing developer and publisher to throw a 404 Not Found error
+POST {{VaporApi_HostAddress}}/api/games
+Content-Type: application/json
+
+{
+  "title": "Non-existing Developer and Publisher",
+  "description": "This game has a developer and publisher that do not exist in the database.",
+  "release_date": "2024-01-01",
+  "price": 59.99,
+  "developer_id": 99,
+  "publisher_id": 88,
+  "genre_id": 1
+}
+
 ### Get All Developers
 GET {{VaporApi_HostAddress}}/api/developers/
 Accept: application/json
@@ -18,6 +44,15 @@ Accept: application/json
 ### Get Developer by Id
 GET {{VaporApi_HostAddress}}/api/developers/23
 Accept: application/json
+
+### Post a developer with valid body but with already existing name to throw a 409 Conflict error
+POST {{VaporApi_HostAddress}}/api/developers
+Content-Type: application/json
+
+{
+  "name": "BioWare",
+  "country": "USA"
+}
 
 ### Get All Publishers
 GET {{VaporApi_HostAddress}}/api/publishers/
@@ -50,3 +85,4 @@ Accept: application/json
 ### Get Games by genre search
 GET {{VaporApi_HostAddress}}/api/games/search/genre/action
 Accept: application/json
+
