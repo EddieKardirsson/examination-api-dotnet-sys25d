@@ -1,6 +1,8 @@
+using VaporApi.DTOs;
+
 namespace VaporApi.Services.Interfaces;
 
 public interface IAuthService
 {
-    // TODO: Implement later
+    Task<LoginResponse> LoginAsync(LoginRequest request);
 }

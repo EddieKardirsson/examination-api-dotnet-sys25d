@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VaporApi.Data.Entities;
 
 namespace VaporApi.Data;
 
-public class VaporDbContext(DbContextOptions<VaporDbContext> options) : DbContext(options)
+public class VaporDbContext(DbContextOptions<VaporDbContext> options) : 
+    IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Game> Games => Set<Game>();
     public DbSet<Developer> Developers => Set<Developer>();
@@ -12,6 +14,8 @@ public class VaporDbContext(DbContextOptions<VaporDbContext> options) : DbContex
     
     protected override void OnModelCreating(ModelBuilder mb)
     {
+        base.OnModelCreating(mb);
+        
         mb.Entity<Game>(game =>
         {
             game.ToTable("games");

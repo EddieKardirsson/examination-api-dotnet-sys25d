@@ -1,13 +1,6 @@
 namespace VaporApi.DTOs;
 
 
-// TODO: Implemented later
+public record LoginRequest(string Email, string Password);
 
-/*
- * AuthDtos.cs - Contains DTOs related to authentication and user management.
- * Will be using JWT for authentication and Identity for user management.
- */
- 
-// TODO: LoginRequest
-
-// TODO: LoginResponse
+public record LoginResponse(string Token, DateTime Expiration, string Role);
