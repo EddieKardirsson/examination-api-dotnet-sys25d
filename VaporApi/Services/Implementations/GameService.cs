@@ -33,8 +33,9 @@ public class GameService : IGameService
     {
         var game = await _dbContext.Games
             .AsNoTracking()
+            .Where(g => g.Id == id)
             .Select(MapGameToResponse())
-            .FirstOrDefaultAsync(g => g.Id == id);
+            .FirstOrDefaultAsync();
         
         return game ?? throw new NotFoundException($"Game with id '{id}' not found");
     }
@@ -205,8 +206,9 @@ public class GameService : IGameService
         // This is run AFTER SaveChangesAsync() is called, so the newly created game or updated game is already in the database and can be retrieved with valid new/updated data
         var createdGame = await _dbContext.Games
             .AsNoTracking()
+            .Where(g => g.Id == game.Id)
             .Select(MapGameToResponse())
-            .FirstOrDefaultAsync(g => g.Id == game.Id);
+            .FirstOrDefaultAsync();
 
         return createdGame ?? throw new BadRequestException($"Failed to map game with id '{game.Id}' to GameResponse");
     }

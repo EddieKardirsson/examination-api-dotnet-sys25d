@@ -33,8 +33,9 @@ public class DeveloperService : IDeveloperService
     {
         var developer = await _dbContext.Developers
             .AsNoTracking()
+            .Where(d => d.Id == id)
             .Select(MapDeveloperToResponse())
-            .FirstOrDefaultAsync(d => d.Id == id);
+            .FirstOrDefaultAsync();
         
         return developer ?? throw new NotFoundException($"Developer with id '{id}' not found");
     }

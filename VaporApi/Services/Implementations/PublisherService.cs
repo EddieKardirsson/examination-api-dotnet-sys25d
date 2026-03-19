@@ -33,8 +33,9 @@ public class PublisherService : IPublisherService
     {
         var publisher = await _dbContext.Publishers
             .AsNoTracking()
+            .Where(p => p.Id == id)
             .Select(MapPublisherToResponse())
-            .FirstOrDefaultAsync(p => p.Id == id);
+            .FirstOrDefaultAsync();
         
         return publisher ?? throw new NotFoundException($"Publisher with id '{id}' not found");
     }

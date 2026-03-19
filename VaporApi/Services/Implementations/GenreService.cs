@@ -33,8 +33,9 @@ public class GenreService : IGenreService
     {
         var genre = await _dbContext.Genres
             .AsNoTracking()
+            .Where(g => g.Id == id)
             .Select(MapGenreToResponse())
-            .FirstOrDefaultAsync(g => g.Id == id);
+            .FirstOrDefaultAsync();
         
         return genre ?? throw new NotFoundException($"Genre with ID '{id}' was not found");
     }

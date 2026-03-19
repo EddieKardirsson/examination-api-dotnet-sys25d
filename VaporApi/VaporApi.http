@@ -3,4 +3,50 @@
 GET {{VaporApi_HostAddress}}/
 Accept: application/json
 
-###
+### Get All Games
+GET {{VaporApi_HostAddress}}/api/games
+Accept: application/json
+
+### Get Game by Id
+GET {{VaporApi_HostAddress}}/api/games/16
+Accept: application/json
+
+### Get All Developers
+GET {{VaporApi_HostAddress}}/api/developers/
+Accept: application/json
+
+### Get Developer by Id
+GET {{VaporApi_HostAddress}}/api/developers/23
+Accept: application/json
+
+### Get All Publishers
+GET {{VaporApi_HostAddress}}/api/publishers/
+Accept: application/json
+
+### Get Publisher by Id
+GET {{VaporApi_HostAddress}}/api/publishers/2
+Accept: application/json
+
+### Get All Genres
+GET {{VaporApi_HostAddress}}/api/genres/
+Accept: application/json
+
+### Get Genre by Id
+GET {{VaporApi_HostAddress}}/api/genres/1
+Accept: application/json
+
+### Get Games by title search
+GET {{VaporApi_HostAddress}}/api/games/search/title/witcher
+Accept: application/json
+
+### Get Games by developer search
+GET {{VaporApi_HostAddress}}/api/games/search/developer/cd%20projekt
+Accept: application/json
+
+### Get Games by publisher search
+GET {{VaporApi_HostAddress}}/api/games/search/publisher/xbox
+Accept: application/json
+
+### Get Games by genre search
+GET {{VaporApi_HostAddress}}/api/games/search/genre/action
+Accept: application/json
