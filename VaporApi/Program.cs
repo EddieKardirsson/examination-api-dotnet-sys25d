@@ -60,9 +60,10 @@ public class Program
         }
 
         // TODO: Add endpoints mapping here
-        app.MapGenreEndpoints();
-        app.MapDeveloperEndpoints();
-        app.MapPublisherEndpoints();
+        app.MapGenreEndpoints()
+        .MapDeveloperEndpoints()
+        .MapPublisherEndpoints()
+        .MapGameEndpoints();
         
         app.Run();
     }
