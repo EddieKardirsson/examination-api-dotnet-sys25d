@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Identity;
 using VaporApi.Data.Entities;
 
 namespace VaporApi.Data.Seed;
 
 public static class SeedData
 {
+    
+    #region SeedData
     public static async Task SeedAsync(this VaporDbContext dbContext)
     {
         if (dbContext.Games.Any())
@@ -235,5 +238,61 @@ public static class SeedData
     
         Console.WriteLine("Games generated successfully");
         return games;
+    }
+    #endregion
+
+    public static async Task SeedAuthAsync(
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager)
+    {
+        const string adminRole = "Admin";
+        const string userRole = "User";
+        
+        if (!await roleManager.RoleExistsAsync(adminRole))
+            await roleManager.CreateAsync(new IdentityRole(adminRole));
+        
+        if (!await roleManager.RoleExistsAsync(userRole))
+            await roleManager.CreateAsync(new IdentityRole(userRole));
+        
+        const string adminEmail = "admin@vapor.local";
+        const string adminPassword = "Admin123!";
+        const string userEmail = "user@vapor.local";
+        const string userPassword = "User123!";
+        
+        var adminUser = await userManager.FindByEmailAsync(adminEmail);
+        if (adminUser == null)
+        {
+            adminUser = new ApplicationUser
+            {
+                UserName = adminEmail, 
+                Email = adminEmail, 
+                EmailConfirmed = true
+            };
+            
+            var createAdminResult = await userManager.CreateAsync(adminUser, adminPassword);
+            if(!createAdminResult.Succeeded)
+                throw new InvalidOperationException($"Failed to seed admin user: {string.Join("; ", createAdminResult.Errors.Select(e => e.Description))}");
+        }
+        
+        if(!await userManager.IsInRoleAsync(adminUser, adminRole))
+            await userManager.AddToRoleAsync(adminUser, adminRole);
+        
+        var standardUser = await userManager.FindByEmailAsync(userEmail);
+        if (standardUser == null)
+        {
+            standardUser = new ApplicationUser
+            {
+                UserName = userEmail, 
+                Email = userEmail, 
+                EmailConfirmed = true
+            };
+            
+            var createStandardUserResult = await userManager.CreateAsync(standardUser, userPassword);
+            if(!createStandardUserResult.Succeeded)
+                throw new InvalidOperationException($"Failed to seed standard user: {string.Join("; ", createStandardUserResult.Errors.Select(e => e.Description))}");
+        }
+        
+        if(!await userManager.IsInRoleAsync(standardUser, userRole))
+            await userManager.AddToRoleAsync(standardUser, userRole);
     }
 }

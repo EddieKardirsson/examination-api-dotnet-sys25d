@@ -25,13 +25,18 @@ NOTE: The DB_SERVER variable should be set to vapor_db. Since this will also be 
 5. Run `docker-compose up -d` in the terminal from the root directory of the SOLUTION. This will build and start the Docker container and set up the database for the application.
 6. Install Rider or visual Studio 2022 (or any other IDE of choice that supports C# and .NET development).
 7. Navigate to the root directory of the SOLUTION and open the solution file in the IDE.
-8. Open the EnvironmentVariables.env file and set the values for the following environment variables, make sure to use the same values as in the secret.env file:
+8. Open the EnvironmentVariables.env file and set the values for the following environment variables, make sure to use the same values as in the secret.env file used for the docker-compose setup:
 
 ```
 DB_USERNAME=your_db_username
 DB_PASSWORD=your_db_password
 ```
-9. These variables are used for the connection string to the database that connects the application to the database. The private method in Program.cs uses these variables to create the connection string. If you use a different port, you can change it there. But I assume you'll be using the default port.
+9. These variables are used for the connection string to the database that connects the application to the database. The private method in Program.cs uses these variables to create the connection string. 
+   If you use a different port, you can change it there. But I assume you'll be using the default port: 5432.
+   In Program.cs, you'll notice another private method below LoadConnectionString() named LoadJwtSecret(). Read the commented instructions in that method to set the JWT secret key, and add this line to the EnvironmentVariables.env file as well:
+```
+JWT_SECRET_KEY=your_jwt_secret_key
+```
 10. Restore the NuGet packages for the each project in the solution and build the solution.
 11. Apply the migrations to the database by running `dotnet ef database update` in the terminal or use the EF Core tool in the IDE if it supports it. (Which both Rider and Visual Studio (not VSCode) should do)
 12. Run the application by pressing the Run/Debug command in the IDE, or by typing `dotnet run` in the terminal at the PROJECT root. 

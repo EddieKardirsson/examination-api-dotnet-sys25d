@@ -86,3 +86,35 @@ Accept: application/json
 GET {{VaporApi_HostAddress}}/api/games/search/genre/action
 Accept: application/json
 
+### Test login with valid credentials
+POST {{VaporApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "user@vapor.local",
+    "password": "User123!" 
+}
+
+### Test login admin with valid credentials
+POST {{VaporApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@vapor.local",
+    "password": "Admin123!"
+}
+
+### Test login with invalid credentials
+POST {{VaporApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "mikaelmikael@vapor.local",
+    "password": "WrongPassword987!"
+}
+
+### Test login with empty body
+POST {{VaporApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{}

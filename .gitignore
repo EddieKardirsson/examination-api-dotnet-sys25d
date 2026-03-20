@@ -26,3 +26,5 @@ docker-compose.override.yaml
 # like bin/ and obj/ which are commonly used for storing compiled binaries and intermediate files.
 VaporApi/bin/
 VaporApi/obj/
+
+examination-api-dotnet-sys25d.sln.DotSettings.user
