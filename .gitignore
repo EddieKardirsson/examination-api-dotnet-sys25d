@@ -28,3 +28,7 @@ VaporApi/bin/
 VaporApi/obj/
 
 examination-api-dotnet-sys25d.sln.DotSettings.user
+
+VaporApi.Tests/bin/
+
+VaporApi.Tests/obj/
