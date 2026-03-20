@@ -21,10 +21,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Integration\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\VaporApi\VaporApi.csproj" />
     </ItemGroup>
 

@@ -18,8 +18,8 @@ namespace VaporApi;
 
 public class Program
 {
+    const string TestEnvironment = "Testing";
     
-
     public static void Main(string[] args)
     {
         var connectionString = LoadConnectionString();
@@ -32,7 +32,11 @@ public class Program
 
         builder.Services.AddDbContext<VaporDbContext>(options =>
         {
-            options.UseNpgsql(connectionString);
+            if(builder.Environment.IsEnvironment(TestEnvironment))
+                options.UseInMemoryDatabase("vaporTestDb");
+            else
+                options.UseNpgsql(connectionString);
+            
             options.UseSnakeCaseNamingConvention();
         });
 
@@ -60,7 +64,18 @@ public class Program
             ?? throw new InvalidOperationException("JWT audience is not configured.");
 
         // Overriding the PLACEHOLDER secret key with the real one from the ENVIRONMENT VARIABLE.
-        var jwtSecret = builder.Configuration["Jwt:SecretKey"] = LoadJwtSecret();
+
+        string jwtSecret;
+        
+        if(builder.Environment.IsEnvironment(TestEnvironment))
+        {
+            jwtSecret = builder.Configuration["Jwt:SecretKey"] = "this-is-a-test-secret-key-with-at-least-32-chars";
+        }
+        else
+        {
+            jwtSecret = builder.Configuration["Jwt:SecretKey"] = LoadJwtSecret();
+        }
+        
         
         /*var jwtSecretKey = builder.Configuration["Jwt:SecretKey"]
             ?? throw new InvalidOperationException("JWT secret key is not configured.");*/
