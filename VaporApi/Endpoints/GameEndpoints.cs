@@ -38,19 +38,22 @@ public static class GameEndpoints
         {
             var createdGame = await gameService.CreateAsync(request);
             return Results.CreatedAtRoute(Name, new { id = createdGame.Id }, createdGame);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapPut("/{id:int}", async (int id, UpdateGameRequest request, IGameService gameService) =>
         {
             var updatedGame = await gameService.UpdateAsync(id, request);
             return Results.Ok(updatedGame);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapDelete("/{id:int}", async (int id, IGameService gameService) =>
         {
             await gameService.DeleteAsync(id);
             return Results.NoContent();
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapGet(SearchRoutes[0], async (string title, IGameService gameService) =>
         {

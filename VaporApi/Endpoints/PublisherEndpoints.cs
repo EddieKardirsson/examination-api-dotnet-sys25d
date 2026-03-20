@@ -31,19 +31,22 @@ public static class PublisherEndpoints
         {
             var createdPublisher = await publisherService.CreateAsync(request);
             return Results.CreatedAtRoute(Name, new { id = createdPublisher.Id }, createdPublisher);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapPut("/{id:int}", async (int id, UpdatePublisherRequest request, IPublisherService publisherService) =>
         {
             var updatedPublisher = await publisherService.UpdateAsync(id, request);
             return Results.Ok(updatedPublisher);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapDelete("/{id:int}", async (int id, IPublisherService publisherService) =>
         {
             await publisherService.DeleteAsync(id);
             return Results.NoContent();
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         return app;
     }

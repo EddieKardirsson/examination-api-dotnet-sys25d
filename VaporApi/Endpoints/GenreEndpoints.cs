@@ -31,19 +31,22 @@ public static class GenreEndpoints
         {
             var createdGenre = await genreService.CreateAsync(request);
             return Results.CreatedAtRoute(Name, new { id = createdGenre.Id }, createdGenre);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapPut("/{id:int}", async (int id, UpdateGenreRequest request, IGenreService genreService) =>
         {
             var updatedGenre = await genreService.UpdateAsync(id, request);
             return Results.Ok(updatedGenre);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
         
         group.MapDelete("/{id:int}", async (int id, IGenreService genreService) =>
         {
             await genreService.DeleteAsync(id);
             return Results.NoContent();
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         return app;
     }

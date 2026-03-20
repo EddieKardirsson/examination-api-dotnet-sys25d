@@ -118,3 +118,5 @@ POST {{VaporApi_HostAddress}}/api/auth/login
 Content-Type: application/json
 
 {}
+
+### The rest of endpoint testing will be performed on Postman with the obtained JWT token from the login endpoint, as it requires authentication and authorization.

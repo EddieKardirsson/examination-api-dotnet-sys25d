@@ -31,19 +31,22 @@ public static class DeveloperEndpoints
         {
             var createdDeveloper = await developerService.CreateAsync(request);
             return Results.CreatedAtRoute(Name, new { id = createdDeveloper.Id }, createdDeveloper);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapPut("/{id:int}", async (int id, UpdateDeveloperRequest request, IDeveloperService developerService) =>
         {
             var updatedDeveloper = await developerService.UpdateAsync(id, request);
             return Results.Ok(updatedDeveloper);
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         group.MapDelete("/{id:int}", async (int id, IDeveloperService developerService) =>
         {
             await developerService.DeleteAsync(id);
             return Results.NoContent();
-        });
+        })
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
         return app;
     }
