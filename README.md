@@ -22,10 +22,14 @@ DB_USER=your_db_username
 DB_PASSWORD=your_db_password
 ```
 NOTE: The DB_SERVER variable should be set to vapor_db. Since this will also be used in the connection string of the application.
-5. Run `docker-compose up -d` in the terminal from the root directory of the SOLUTION. This will build and start the Docker container and set up the database for the application.
-6. Install Rider or visual Studio 2022 (or any other IDE of choice that supports C# and .NET development).
+5. Run `docker-compose up -d` in the terminal from the root directory of the SOLUTION. This will build and start the Docker container and set up the database 
+   for the application. After this initial setup, next time you want to run, you can just press the Play button in Docker Desktop on the container named vapor_db, 
+   and it will start the database without needing to run the docker-compose command again. You can also stop the container when you don't need it running, 
+6. and start it again when you want to use it.
+   Install Rider or visual Studio 2022 (or any other IDE of choice that supports C# and .NET 10 development).
 7. Navigate to the root directory of the SOLUTION and open the solution file in the IDE.
-8. Open the EnvironmentVariables.env file and set the values for the following environment variables, make sure to use the same values as in the secret.env file used for the docker-compose setup:
+8. Create the EnvironmentVariables.env in the PROJECT root file and set the values for the following environment variables, 
+   make sure to use the same values as in the secret.env file used for the docker-compose setup:
 
 ```
 DB_USERNAME=your_db_username
@@ -33,18 +37,62 @@ DB_PASSWORD=your_db_password
 ```
 9. These variables are used for the connection string to the database that connects the application to the database. The private method in Program.cs uses these variables to create the connection string. 
    If you use a different port, you can change it there. But I assume you'll be using the default port: 5432.
-   In Program.cs, you'll notice another private method below LoadConnectionString() named LoadJwtSecret(). Read the commented instructions in that method to set the JWT secret key, and add this line to the EnvironmentVariables.env file as well:
+   In Program.cs, you'll notice another private method below LoadConnectionString() named LoadJwtSecret(). Read the commented instructions 
+   in that method to set the JWT secret key, and add this line to the EnvironmentVariables.env file as well:
 ```
 JWT_SECRET_KEY=your_jwt_secret_key
 ```
 10. Restore the NuGet packages for the each project in the solution and build the solution.
-11. Apply the migrations to the database by running `dotnet ef database update` in the terminal or use the EF Core tool in the IDE if it supports it. (Which both Rider and Visual Studio (not VSCode) should do)
+11. Apply the migrations to the database by running `dotnet ef database update` from the PROJECT root in the terminal or use the EF Core tool in the IDE if it supports it. (Which both Rider and Visual Studio (not VSCode) should do)
 12. Run the application by pressing the Run/Debug command in the IDE, or by typing `dotnet run` in the terminal at the PROJECT root. 
 13. First time the application is running, it will seed the database with sample data. You can modify the seeding logic in the SeedData.cs file if you want to add more sample data or change the existing data.
+14. The application will start listening on http://localhost:5281 by default, as in launchSettings.json. You can try the endpoints by using a tool like Postman or Insomnia. 
+    You can also use the VaporApi.http file in the project root to test the endpoints directly from the IDE. The Swagger documentation 
+    will be available at http://localhost:5281/swagger/index.html. I attached a Postman collection as well (located in the SOLUTION root) for reference, 
+    you can import it to Postman.
+15. If you want to test the protected endpoints and how the auth works, here are the login "credentials" for the seeded users,
+    which you can use to login with the login endpoint with a JSON request body:
+- Admin user:
+  - email: admin@vapor.local
+  - password: Admin123!
+- Regular user:
+  - email: user@vapor.local
+  - password: User123!
+
+## Tech Stack
+
+**Backend:**
+- .NET 10
+- C#
+- ASP.NET Core Minimal API
+- Entity Framework Core 10
+- PostgreSQL
+
+**Architecture:**
+- Three-layer architecture
+- SOLID principles
+- Dependency Injection
+- Unit Testing
+- Integration Testing
+- Layered Pattern
+- Fluent API
+- JWT Authentication
+- Identity
+
+**Tools:**
+- Jetbrains Rider
+- Docker Desktop
+- Postman
+- Swagger
+
+**Testing:**
+- xUnit
+- Entity Framework Core InMemory Database
 
 ## Architecture
-The application follows a layered architecture with the following layers:
-- API Layer: This layer contains the controllers that handle HTTP requests and responses. It is responsible for routing and orchestrating the flow of data between the client and the service layer.
+The application follows a layered architecture. It is known as Service-Repository Architecture or 3-layer architecture. 
+This backend API server uses the following layers:
+- API Layer: This layer contains the endpoints that handle HTTP requests and responses. It is responsible for routing and orchestrating the flow of data between the client and the service layer.
 - Service Layer: This layer contains the business logic of the application. It processes data, applies business rules, and interacts with the data access layer to retrieve or persist data.
 - Data Access Layer: This layer is responsible for interacting with the database. It uses Entity Framework Core to perform CRUD operations on the database entities.
 
@@ -72,18 +120,31 @@ VaporApi/
 │   └── Implementations/
 ├── Data/
 │   ├── Entities/
-│   ├── Configurations/
+│   ├── Migrations/
 │   ├── Seed/
 │   └── VaporDbContext.cs
 ├── Middleware/
 ├── Common/
 │   ├── Exceptions/
 │   └── Models/
-├── Extensions/
 ├── Program.cs
 └── appsettings.json
 ~~~
 
+## Domain Model
+The domain model is a representation of the data that the application will manage. In this case, the domain model consists of the following entities:
+- Game: Represents a video game, with properties such as Id, Title, Description, ReleaseDate, GenreId, DeveloperId, PublisherId, and navigation properties to Genre, Developer, and Publisher.
+- Developer: Represents a game developer, with properties such as Id, Name, and navigation property to a collection of Games.
+- Publisher: Represents a game publisher, with properties such as Id, Name, and navigation property to a collection of Games.
+- Genre: Represents a game genre, with properties such as Id, Name, and navigation property to a collection of Games.
+
+The entity relationships between these entities are as follows:
+- Game has a Genre through GenreId
+- Game has a Developer through DeveloperId
+- Game has a Publisher through PublisherId
+- Developer has a collection of Games through DeveloperId
+- Publisher has a collection of Games through PublisherId
+- Genre has a collection of Games through GenreId
 
 ## Approach
 I started with setting up an empty solution, then I laid out a plan for how I would structure the application's architecture 
@@ -118,4 +179,24 @@ used the service methods to perform the business logic. Afterwards I tested the 
 it's quicker than using Postman, and I can stay in the IDE instead of an external application). I noticed an issue with
 the GetById endpoints, the problem was the queries were wrong, and I fixed it after debugging the issues. 
 
-After the endpoints, I am adding Identity and JWT authentication.
+After the endpoints, I added the packages required for Identity and JWT authentication. The reason for choosing Identity instead 
+of using a custom authentication system is because I wanted to keep the application simple, with a minimal amount of complexity,
+since the main focus of this project is the actual API content and not an advanced authentication system. If that was required,
+I would've added a separate project for the authentication system and a separate DB for storing the users. The main point is
+is to protect the endpoints that made sense requiring authentication. With Identity and extending the DbContext with IdentityDbContext,
+the new migration made created the necessary tables in the database to be used for storing users and their roles. Since I don't
+use a register endpoint, I just seeded a user and an admin for testing purposes.
+
+Then I added Swagger documentation to the application, using the Swashbuckle.AspNetCore NuGet package. I configured the Swagger 
+to use JWT authentication, so that I can test the protected endpoints with Swagger as well. I did run into some issues due to the
+.NET 10 framework had changed the way the Swagger UI is generated, which gave me a few red squigglies in the code, but fortunately
+I did find a Stackoverflow thread that pointed to a part of the newest documentation where I saw the solution and how this updated
+functions AddSecurityRequirement() and OpenApiSecurityRequirement() works.
+
+I also added an xUnit test project to the solution, with a few unit tests for the services and an integration test for the endpoints.
+I ran in a little bit of trouble with the integration test, since the environment variables wouldn't load properly, I had to
+hard code a mock JWT token instead of calling the method that loaded the JWT secret key.
+
+Lastly, I created a Postman collection and exported it to a JSON file. I used the Postman collection to test every endpoints
+and make sure everything works as expected. I finished up with the README.md file that I have been filling out while I was working
+on this project.
