@@ -20,11 +20,14 @@ export const metadata: Metadata = {
 
 function NavBar(){
   return (
-    <header className="flex items-center max-w-6xl justify-between p-6">
+      <header className="flex items-center w-full mx-auto justify-between p-6 bg-steam-panel dark:bg-steam-panel">
       <div className="container mx-auto px-4">
-        <nav className="flex justify-between items-center">
+        <nav className="flex justify-between items-center max-w-6xl mx-auto">
           <div className="flex items-center space-x-4">
-            <Link href="/" className="mr-4 text-zinc-300 hover:text-zinc-200">Home</Link>
+            <Link href="/" className="mr-4 text-2xl text-zinc-400 hover:text-zinc-200">Home</Link>
+            <Link href="/games" className="mr-4 text-2xl text-zinc-400 hover:text-zinc-200">Games</Link>
+            <Link href="/publishers" className="mr-4 text-2xl text-zinc-400 hover:text-zinc-200">Publishers</Link>
+            <Link href="/developers" className="mr-4 text-2xl text-zinc-400 hover:text-zinc-200">Developers</Link>
           </div>
         </nav>
       </div>

@@ -5,6 +5,16 @@
   --foreground: #171717;
 }
 
+@theme {
+  --color-midnight: #121063;
+  --color-tahiti: #3ab7bf;
+  --color-bermuda: #78dcca;
+  --color-steam-dark: #2a3526; /* Deep Olive/Gray */
+  --color-steam-light: #a1b58a; /* Light Green/Beige */
+  --color-steam-navbar: #403400; /* Dark Yellow/Gold */
+  --color-steam-panel: #4e5a40; /* Medium Olive */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
